@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Sonn.DefenderOfTheGate
 {
@@ -22,24 +23,14 @@ namespace Sonn.DefenderOfTheGate
 
         void Update()
         {
-            if (IsComponentsNull())
+            if (IsComponentsNull() || isDead || Time.timeScale <= 0f)
             {
                 return;
             }
 
-            //if (Input.GetKey(KeyCode.LeftArrow))
-            //{
-            //    transform.position += 5f * Time.deltaTime * Vector3.left;
-            //    transform.localScale = new Vector3(xScale, yScale, zScale);
+            bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-            //}    
-            //else if (Input.GetKey(KeyCode.RightArrow))
-            //{
-            //    transform.position += 5f * Time.deltaTime * Vector3.right;
-            //    transform.localScale = new Vector3(-xScale, yScale, zScale);
-            //}
-
-            if (Input.GetMouseButtonDown(0) && !m_isAttacked)
+            if (Input.GetMouseButtonDown(0) && !m_isAttacked && !isPointerOverUI)
             {
                 m_anim.SetBool(Const.ATTACK_ANIMATION, true);
                 m_isAttacked = true;
@@ -67,7 +58,7 @@ namespace Sonn.DefenderOfTheGate
 
         public bool IsComponentsNull()
         {
-            return m_anim == null || GameManager.Ins == null;
+            return m_anim == null || GameManager.Ins == null || AudioManager.Ins == null;
         }
 
         // Va chạm Trigger

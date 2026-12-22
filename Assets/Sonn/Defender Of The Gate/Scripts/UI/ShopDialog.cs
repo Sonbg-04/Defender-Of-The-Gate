@@ -11,13 +11,17 @@ namespace Sonn.DefenderOfTheGate
 
         public bool IsComponentsNull()
         {
-            return ShopManager.Ins == null || GameManager.Ins == null || gridRoot == null;
+            return ShopManager.Ins == null || GameManager.Ins == null || GUIManager.Ins == null
+                || gridRoot == null || itemUIPrefabs == null;
         }
 
         public override void Show(bool isShow)
         {
             base.Show(isShow);
-            UpdateUI();
+            if (isShow)
+            {
+                UpdateUI();
+            }
         }
         private void UpdateUI()
         {

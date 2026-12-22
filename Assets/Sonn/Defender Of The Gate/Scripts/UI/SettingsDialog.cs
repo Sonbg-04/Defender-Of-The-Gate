@@ -36,7 +36,7 @@ namespace Sonn.DefenderOfTheGate
             {
                 return;
             }
-            float musicVolume = musicSlider.value;
+            float musicVolume = Mathf.Clamp(musicSlider.value, 0.0001f, 1f);
             myAudioMixer.SetFloat(Const.MUSIC_VOL_PREF, Mathf.Log10(musicVolume) * 20);
             Pref.musicVolume = musicVolume;
             
@@ -47,7 +47,7 @@ namespace Sonn.DefenderOfTheGate
             {
                 return;
             }
-            float soundVolume = soundSlider.value;
+            float soundVolume = Mathf.Clamp(soundSlider.value, 0.0001f, 1f);
             myAudioMixer.SetFloat(Const.SOUND_VOL_PREF, Mathf.Log10(soundVolume) * 20);
             Pref.soundVolume = soundVolume; 
         }   
@@ -59,8 +59,8 @@ namespace Sonn.DefenderOfTheGate
                 return;
             }
             
-            float musicVolume = Pref.musicVolume;
-            float soundVolume = Pref.soundVolume;
+            float musicVolume = Mathf.Clamp(Pref.musicVolume, 0.0001f, 1f);
+            float soundVolume = Mathf.Clamp(Pref.soundVolume, 0.0001f, 1f);
             musicSlider.value = musicVolume;
             soundSlider.value = soundVolume;
 

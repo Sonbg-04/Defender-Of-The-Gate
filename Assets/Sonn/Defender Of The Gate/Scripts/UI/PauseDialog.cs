@@ -9,13 +9,20 @@ namespace Sonn.DefenderOfTheGate
     {
         public override void Show(bool isShow)
         {
-            Time.timeScale = 0f;
+            Time.timeScale = isShow ? 0f : 1f;
             base.Show(isShow);
             if (IsComponentsNull())
             {
                 return;
             }
-            AudioManager.Ins.PauseMusic(AudioManager.Ins.musicSource);
+            if (isShow)
+            {
+                AudioManager.Ins.PauseMusic(AudioManager.Ins.musicSource);
+            }
+            else
+            {
+                AudioManager.Ins.ResumeMusic(AudioManager.Ins.musicSource);
+            }
         }
 
         public override void CloseDialog()

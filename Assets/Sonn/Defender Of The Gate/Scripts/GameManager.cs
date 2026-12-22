@@ -13,8 +13,10 @@ namespace Sonn.DefenderOfTheGate
         public SettingsDialog settingsDialog;
 
         private bool m_isGameOver;
+        private bool m_isPlaying;
         private int m_score;
         private Player m_currentPlayer;
+        private Coroutine m_spawnCoroutine;
 
         public int Score { get => m_score; set => m_score = value; }
 
@@ -33,7 +35,10 @@ namespace Sonn.DefenderOfTheGate
             GUIManager.Ins.ShowGameGUI(false);
             GUIManager.Ins.UpdateMainCoins();
 
-            settingsDialog.LoadVolumeSettings();
+            if (settingsDialog)
+            {
+                settingsDialog.LoadVolumeSettings();
+            }
 
             AudioManager.Ins.PlayMusic(AudioManager.Ins.musicSource);
         }
@@ -55,7 +60,14 @@ namespace Sonn.DefenderOfTheGate
                 return;
             }  
             
-            var newPlayerPrefab = shopItem[Pref.curPlayerId].playerPrefabs;
+            int playerId = Pref.curPlayerId;
+            if (playerId < 0 || playerId >= shopItem.Length)
+            {
+                playerId = 0;
+                Pref.curPlayerId = 0;
+            }
+
+            var newPlayerPrefab = shopItem[playerId].playerPrefabs;
             if (newPlayerPrefab)
             {
                 m_currentPlayer = Instantiate(newPlayerPrefab, new Vector3(-7f, -1f, 0f), Quaternion.identity);
@@ -65,14 +77,22 @@ namespace Sonn.DefenderOfTheGate
         
         public void PlayGame()
         {
-            if (IsComponentsNull())
+            if (IsComponentsNull() || m_isPlaying)
             {
                 return;
             }
 
+            m_isPlaying = true;
+            m_isGameOver = false;
+            m_score = 0;
+
             ActivePlayer();
 
-            StartCoroutine(SpawnEnemies());
+            if (m_spawnCoroutine != null)
+            {
+                StopCoroutine(m_spawnCoroutine);
+            }
+            m_spawnCoroutine = StartCoroutine(SpawnEnemies());
 
             GUIManager.Ins.ShowGameGUI(true);
             GUIManager.Ins.UpdateGamePlayCoins();
@@ -85,6 +105,7 @@ namespace Sonn.DefenderOfTheGate
                 return;
             }
             m_isGameOver = true;
+            m_isPlaying = false;
             Pref.bestScore = m_score;
             if (GUIManager.Ins.gameOverDialog)
             {

@@ -16,7 +16,8 @@ namespace Sonn.DefenderOfTheGate
 
         public bool IsComponentsNull()
         {
-            return m_anim == null || m_rb == null || m_player == null || GameManager.Ins == null;
+            return m_anim == null || m_rb == null || m_player == null
+                || GameManager.Ins == null || GUIManager.Ins == null || AudioManager.Ins == null;
         }
 
         private void Awake()
@@ -28,8 +29,15 @@ namespace Sonn.DefenderOfTheGate
 
         void Update()
         {
-            if (IsComponentsNull())
+            if (IsComponentsNull() || m_isDead)
             {
+                return;
+            }
+
+            if (m_player.isDead)
+            {
+                m_anim.SetBool(Const.ATTACK_ANIMATION, false);
+                m_rb.velocity = Vector2.zero;
                 return;
             }
 
@@ -43,14 +51,9 @@ namespace Sonn.DefenderOfTheGate
             }
             else
             {
+                m_anim.SetBool(Const.ATTACK_ANIMATION, false);
                 m_rb.velocity = new Vector2(-speed, m_rb.velocity.y);
             }
-
-            //if (m_player.isDead)
-            //{
-            //    m_anim.SetBool(Const.ATTACK_ANIMATION, false);
-            //    m_rb.velocity = Vector2.zero;
-            //}
         }
         public void Die()
         {
@@ -59,12 +62,27 @@ namespace Sonn.DefenderOfTheGate
                 return;
             }
             m_isDead = true;
+            m_anim.SetBool(Const.ATTACK_ANIMATION, false);
             m_anim.SetTrigger(Const.DEAD_ANIMATION);
             m_rb.velocity = Vector2.zero;
-            gameObject.layer = LayerMask.NameToLayer(Const.DEAD_LAYER);
+
+            int deadLayer = LayerMask.NameToLayer(Const.DEAD_LAYER);
+            foreach (Transform child in GetComponentsInChildren<Transform>(true))
+            {
+                child.gameObject.layer = deadLayer;
+                if (child.CompareTag(Const.ENEMY_WEAPON_TAG))
+                {
+                    Collider2D weaponCol = child.GetComponent<Collider2D>();
+                    if (weaponCol)
+                    {
+                        weaponCol.enabled = false;
+                    }
+                }
+            }
+
             GameManager.Ins.Score++;
 
-            int coinBonus = Random.Range(minCoinBonus, maxCoinBonus);
+            int coinBonus = Random.Range(minCoinBonus, maxCoinBonus + 1);
             Pref.coins += coinBonus;
 
             GUIManager.Ins.UpdateGamePlayCoins();
